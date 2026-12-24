@@ -1,4 +1,4 @@
-param([string] $Executable, [string] $ResultPath)
+param([string] $Executable, [string] $ResultPath, [switch] $Headless)
 
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
@@ -92,7 +92,37 @@ function Check([string] $Name, [scriptblock] $Probe) {
 
 $results = [Collections.Generic.List[object]]::new()
 $owned = $null
+$idle = $null
 try {
+    $qrImage = Join-Path $profileDir 'qr.png'
+    $grid = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'QR-v1-M.txt')
+    Write-CodeImage $grid $qrImage 8 0
+
+    $barcodeImage = Join-Path $profileDir 'ean.png'
+    # GS1 EAN-13 example 4006381333931, including its check digit.
+    $eanGrid = '101' + '0001101' + '0100111' + '0101111' + '0111101' + '0001001' + '0110011' + '01010' +
+        '1000010' + '1000010' + '1000010' + '1110100' + '1000010' + '1100110' + '101'
+    Write-CodeImage @($eanGrid) $barcodeImage 4 80
+
+    Check 'QR payload recognition' {
+        $file = Join-Path $profileDir 'qr-result.txt'
+        $call = Start-QuickFrame -Words @('--once','barcode-decode',$qrImage,'--result',$file) -Wait
+        $actual = Get-Content -LiteralPath $file -Raw
+        if ($actual -cne 'QUICKFRAME-2113') { throw "Unexpected QR payload $actual" }
+        [ordered] @{ payload = $actual; process_ms = $call.Ms }
+    }
+    Check 'EAN-13 payload and check digit' {
+        $file = Join-Path $profileDir 'ean-result.txt'
+        $call = Start-QuickFrame -Words @('--once','barcode-decode',$barcodeImage,'--result',$file) -Wait
+        $actual = Get-Content -LiteralPath $file -Raw
+        if ($actual -cne '4006381333931') { throw "Unexpected EAN payload $actual" }
+        [ordered] @{ payload = $actual; process_ms = $call.Ms }
+    }
+    if ($Headless) {
+        if ($results | Where-Object { -not $_.passed }) { exit 1 }
+        return
+    }
+
     $sample = Join-Path $profileDir 'test-card.png'
     $bitmap = [Drawing.Bitmap]::new(580, 110)
     $graphics = [Drawing.Graphics]::FromImage($bitmap)
@@ -106,16 +136,6 @@ try {
         $graphics.Dispose()
         $bitmap.Dispose()
     }
-    $qrImage = Join-Path $profileDir 'qr.png'
-    $grid = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'QR-v1-M.txt')
-    Write-CodeImage $grid $qrImage 8 0
-
-    $barcodeImage = Join-Path $profileDir 'ean.png'
-    # GS1 EAN-13 example 4006381333931, including its check digit.
-    $eanGrid = '101' + '0001101' + '0100111' + '0101111' + '0111101' + '0001001' + '0110011' + '01010' +
-        '1000010' + '1000010' + '1000010' + '1110100' + '1000010' + '1100110' + '101'
-    Write-CodeImage @($eanGrid) $barcodeImage 4 80
-
     Check 'Cold capture to PNG and repeat selection' {
         $file = Join-Path $profileDir 'region.png'
         $repeat = Join-Path $profileDir 'repeated.jpg'
@@ -138,20 +158,6 @@ try {
             if ($corner -ne 0 -or $center -ne 255) { throw "Unexpected alpha values $corner and $center" }
             [ordered] @{ corner_alpha = $corner; center_alpha = $center; width = $bitmap.Width; height = $bitmap.Height }
         } finally { $bitmap.Dispose() }
-    }
-    Check 'QR payload recognition' {
-        $file = Join-Path $profileDir 'qr-result.txt'
-        $call = Start-QuickFrame -Words @('--once','barcode-decode',$qrImage,'--result',$file) -Wait
-        $actual = Get-Content -LiteralPath $file -Raw
-        if ($actual -cne 'QUICKFRAME-2113') { throw "Unexpected QR payload $actual" }
-        [ordered] @{ payload = $actual; process_ms = $call.Ms }
-    }
-    Check 'EAN-13 payload and check digit' {
-        $file = Join-Path $profileDir 'ean-result.txt'
-        $call = Start-QuickFrame -Words @('--once','barcode-decode',$barcodeImage,'--result',$file) -Wait
-        $actual = Get-Content -LiteralPath $file -Raw
-        if ($actual -cne '4006381333931') { throw "Unexpected EAN payload $actual" }
-        [ordered] @{ payload = $actual; process_ms = $call.Ms }
     }
     Check 'On-device text recognition' {
         $file = Join-Path $profileDir 'ocr.txt'

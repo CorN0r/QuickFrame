@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "QuickFrameVersion.h"
 
 #include <shobjidl.h>
 #include <wincrypt.h>
@@ -941,7 +942,7 @@ Picture fetchImage(std::wstring_view url) {
     if (isDisallowedHost(server)) return {};
     std::wstring path=parts.dwUrlPathLength ? std::wstring(parts.lpszUrlPath,parts.dwUrlPathLength) : L"/";
     if (parts.dwExtraInfoLength) path.append(parts.lpszExtraInfo,parts.dwExtraInfoLength);
-    InternetHandle session(WinHttpOpen(L"QuickFrame/0.3.1",WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,nullptr,nullptr,0));
+    InternetHandle session(WinHttpOpen(L"QuickFrame/" QF_VERSION_WIDE,WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,nullptr,nullptr,0));
     if (!session) return {};
     WinHttpSetTimeouts(session,4000,4000,4000,5000);
     InternetHandle connection(WinHttpConnect(session,server.c_str(),parts.nPort,0));

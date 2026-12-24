@@ -85,6 +85,12 @@ OCR 会自动优先调用 `OCR` 目录下的离线高精度引擎 `RapidOCR-json
 
 运行 `.\build.ps1 -VerifyCaptureUi` 可验证控件悬停选区、图形设置、旧配置兼容、标注快捷选项、贴图光晕、PNG 导出及 GIF 录制。脚本会生成界面预览和 [GIF 录制样例](docs/QuickFrame-GIF-demo.gif)。
 
+## 发布版本
+
+将 `v1.2.3` 形式的 Git 标签推送到 GitHub 后，[Windows portable release](https://github.com/CorN0r/QuickFrame/actions/workflows/release.yml) 会按标签版本构建 Windows x64 便携包，解压核对发行文件，验证程序版本和二维码、条码识别，并在 GitHub Releases 上传 ZIP 和 SHA-256 校验文件。`v1.2.3-rc.1` 形式的标签会发布为预发行版本。
+
+在 Actions 页面手动运行该工作流可以验证构建并下载产物。也可以在 Windows 本地运行 `.\release.ps1 -Tag v1.2.3`，在 `dist\release` 中获得同样格式的 ZIP 和校验文件。桌面交互回归可用上面的 `-VerifyCaptureUi` 单独运行。
+
 ## 许可证
 
 QuickFrame 源码采用 [MIT 许可证](LICENSE)。版本变更见 [更新日志](CHANGELOG.md)。

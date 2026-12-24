@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "QuickFrameVersion.h"
 #include "dialog.hpp"
 #include "theme.hpp"
 
@@ -1073,7 +1074,7 @@ void Preferences::paintWindow(HDC target) {
     auto old=SelectObject(dc,font(Font::Heading));
     text(dc,pixels({brandX,12,railWidth_-brandX-6,18}),L"QuickFrame",th.ink,left);
     SelectObject(dc,font(Font::Caption));
-    text(dc,pixels({brandX,30,railWidth_-brandX-6,14}),L"v0.3.1",th.muted,left);
+    text(dc,pixels({brandX,30,railWidth_-brandX-6,14}),L"v" QF_VERSION_WIDE,th.muted,left);
 
     // Search field shell
     roundFill(dc,pixels(searchField_),px(8),th.field,GetFocus()==searchBox_ ? th.focus : th.edge);

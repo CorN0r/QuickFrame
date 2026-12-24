@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "QuickFrameVersion.h"
 #include "capture.hpp"
 #include "dialog.hpp"
 #include "gif_encoder.hpp"
@@ -91,7 +92,7 @@ bool launch(const fs::path& program,const fs::path& file) {
         file.empty() ? nullptr : quote(file.wstring()).c_str(),nullptr,SW_SHOWNORMAL))>32;
 }
 std::wstring helpText() {
-    return L"QuickFrame 0.3.1\n"
+    return L"QuickFrame " QF_VERSION_WIDE L"\n"
            L"F1 截图 · F3 贴图 · Shift+F3 显示或隐藏贴图\n\n"
            L"截图：拖动框选，点一下选中窗口。Enter 复制，Ctrl+T 贴住，Ctrl+S 保存。"
            L"工具条跟随选区。文字标注可直接在截图上输入，按 Ctrl+Enter 完成。\n"
@@ -100,7 +101,7 @@ std::wstring helpText() {
            L"贴图：复制文字、图片或文件后按 F3 贴到屏幕。拖动移动，滚轮缩放，Ctrl+滚轮调透明度，中键重置，右键打开操作菜单。";
 }
 std::wstring cliHelp() {
-    return L"QuickFrame 0.3.1\r\n"
+    return L"QuickFrame " QF_VERSION_WIDE L"\r\n"
         L"QuickFrame [--data PATH] [--once] COMMAND [--block [SECONDS]]\r\n"
         L"  snip [--full | --active-screen | --active-window | --last | --area X Y W H | --custom]\r\n"
         L"       [--delay SECONDS] [--cursor] [--hold] [--radius PX] [--border] [--shadow | --no-shadow]\r\n"
@@ -1506,7 +1507,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR command,int) {
         } else args.push_back(input[i]);
     }
     if (!args.empty() && (args.front()==L"--help" || args.front()==L"--version")) {
-        auto message=args.front()==L"--version" ? L"QuickFrame 0.3.1\r\n" : cliHelp();
+        auto message=args.front()==L"--version" ? L"QuickFrame " QF_VERSION_WIDE L"\r\n" : cliHelp();
         console(message);
         return 0;
     }

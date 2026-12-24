@@ -1,11 +1,12 @@
 #include <windows.h>
-1 RT_MANIFEST "QuickFrame.manifest"
+#include "QuickFrameVersion.h"
+1 RT_MANIFEST "QuickFrame.build.manifest"
 1 ICON "QuickFrame.ico"
 2 ICON "QuickFrame-outline.ico"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,3,1,0
- PRODUCTVERSION 0,3,1,0
+ FILEVERSION QF_VERSION_TUPLE
+ PRODUCTVERSION QF_VERSION_TUPLE
  FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
@@ -15,11 +16,11 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "FileDescription", "QuickFrame - Capture and Pin\0"
-            VALUE "FileVersion", "0.3.1\0"
+            VALUE "FileVersion", QF_VERSION_RESOURCE
             VALUE "InternalName", "QuickFrame\0"
             VALUE "OriginalFilename", "QuickFrame.exe\0"
             VALUE "ProductName", "QuickFrame\0"
-            VALUE "ProductVersion", "0.3.1\0"
+            VALUE "ProductVersion", QF_VERSION_RESOURCE
         END
     END
     BLOCK "VarFileInfo"
